@@ -43,5 +43,5 @@ async def test_setup_creates_nine_entities_and_unloads(
         for entity in registry.entities.values()
         if entity.config_entry_id == entry.entry_id
     ]
-    assert len(entry_entities) == 9
+    assert len(entry_entities) == 3
     assert await hass.config_entries.async_unload(entry.entry_id)

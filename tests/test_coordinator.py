@@ -96,16 +96,16 @@ def test_rgb_conversion(shelly, ha):
 
 
 @pytest.mark.parametrize(
-    ("outlet", "state"),
-    [(outlet, state) for outlet in range(4) for state in ("on", "off")],
+    "state",
+    ("on", "off"),
 )
-async def test_set_color_is_targeted_and_preserves_other_config(hass, outlet, state):
+async def test_set_shared_color_is_targeted_and_preserves_other_config(hass, state):
     client = StubRpcClient()
     coordinator = make_coordinator(hass, client)
     await coordinator.async_refresh()
 
     before = deepcopy(coordinator.config)
-    await coordinator.async_set_color(outlet, state, (255, 128, 0))
+    await coordinator.async_set_color(state, (255, 128, 0))
 
     assert client.calls[1] == (
         "POWERSTRIP_UI.SetConfig",
@@ -113,18 +113,18 @@ async def test_set_color_is_targeted_and_preserves_other_config(hass, outlet, st
             "config": {
                 "leds": {
                     "colors": {
-                        f"switch:{outlet}": {state: {"rgb": [100, 50, 0]}}
+                        "switch:0": {state: {"rgb": [100, 50, 0]}}
                     }
                 }
             }
         },
     )
-    assert client.config["leds"]["colors"][f"switch:{outlet}"][state]["brightness"] == (
-        before["leds"]["colors"][f"switch:{outlet}"][state]["brightness"]
+    assert client.config["leds"]["colors"]["switch:0"][state]["brightness"] == (
+        before["leds"]["colors"]["switch:0"][state]["brightness"]
     )
     assert client.config["night_mode"] == before["night_mode"]
     assert client.config["controls"] == before["controls"]
-    assert coordinator.config["leds"]["colors"][f"switch:{outlet}"][state]["rgb"] == [
+    assert coordinator.config["leds"]["colors"]["switch:0"][state]["rgb"] == [
         100,
         50,
         0,
@@ -151,7 +151,7 @@ async def test_coordinator_hides_stale_data_and_recovers(hass):
     coordinator = make_coordinator(hass, client)
     await coordinator.async_refresh()
     assert coordinator.config is not None
-    light = ShellyLedColorLight(coordinator, 0, "on")
+    light = ShellyLedColorLight(coordinator, "on")
     assert light.available
     assert light.rgb_color == (0, 51, 77)
 
@@ -177,7 +177,7 @@ async def test_failed_write_marks_configuration_unavailable(hass):
     client.fail_writes = True
 
     with pytest.raises(ShellyRpcError):
-        await coordinator.async_set_color(0, "on", (10, 20, 30))
+        await coordinator.async_set_color("on", (10, 20, 30))
 
     assert coordinator.config is None
     client.fail_writes = False
@@ -235,7 +235,7 @@ async def test_sparse_config_keeps_missing_colors_unknown_and_editable(hass):
     coordinator = make_coordinator(hass, client)
     await coordinator.async_refresh()
 
-    missing_color = ShellyLedColorLight(coordinator, 1, "off")
+    missing_color = ShellyLedColorLight(coordinator, "off")
     assert missing_color.available
     assert missing_color.rgb_color is None
 
@@ -246,7 +246,7 @@ async def test_sparse_config_keeps_missing_colors_unknown_and_editable(hass):
         {
             "config": {
                 "leds": {
-                    "colors": {"switch:1": {"off": {"rgb": [100, 0, 0]}}}
+                    "colors": {"switch:0": {"off": {"rgb": [100, 0, 0]}}}
                 }
             }
         },

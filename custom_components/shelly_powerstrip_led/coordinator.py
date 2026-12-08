@@ -172,15 +172,15 @@ class ShellyPowerStripCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
             raise ValueError(f"Unsupported LED mode: {mode}")
         await self._async_set_config({"leds": {"mode": mode}})
 
-    async def async_set_color(self, outlet: int, state: str, rgb: tuple[int, int, int]) -> None:
-        """Set one outlet color while preserving its brightness and other config."""
-        if not 0 <= outlet < OUTLET_COUNT or state not in ("on", "off"):
-            raise ValueError("Invalid outlet color target")
+    async def async_set_color(self, state: str, rgb: tuple[int, int, int]) -> None:
+        """Set the shared color for all outlets while preserving other config."""
+        if state not in ("on", "off"):
+            raise ValueError("Invalid shared outlet color target")
         await self._async_set_config(
             {
                 "leds": {
                     "colors": {
-                        f"switch:{outlet}": {
+                        "switch:0": {
                             state: {"rgb": ha_to_shelly_rgb(rgb)}
                         }
                     }

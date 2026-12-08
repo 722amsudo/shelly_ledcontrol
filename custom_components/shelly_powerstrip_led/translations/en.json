@@ -26,14 +26,8 @@
       }
     },
     "light": {
-      "outlet_1_on_color": { "name": "Outlet 1 ON Color" },
-      "outlet_1_off_color": { "name": "Outlet 1 OFF Color" },
-      "outlet_2_on_color": { "name": "Outlet 2 ON Color" },
-      "outlet_2_off_color": { "name": "Outlet 2 OFF Color" },
-      "outlet_3_on_color": { "name": "Outlet 3 ON Color" },
-      "outlet_3_off_color": { "name": "Outlet 3 OFF Color" },
-      "outlet_4_on_color": { "name": "Outlet 4 ON Color" },
-      "outlet_4_off_color": { "name": "Outlet 4 OFF Color" }
+      "all_outlets_on_color": { "name": "All outlets ON Color" },
+      "all_outlets_off_color": { "name": "All outlets OFF Color" }
     }
   }
 }

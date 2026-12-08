@@ -1,4 +1,4 @@
-"""Per-outlet ON and OFF LED color configuration lights."""
+"""Shared ON and OFF LED color configuration lights."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import ShellyPowerStripConfigEntry
-from .const import OUTLET_COUNT
 from .coordinator import ShellyPowerStripCoordinator, shelly_to_ha_rgb
 
 
@@ -23,10 +22,9 @@ async def async_setup_entry(
     entry: ShellyPowerStripConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up eight color configuration light entities."""
+    """Set up the two shared color configuration light entities."""
     async_add_entities(
-        ShellyLedColorLight(entry.runtime_data, outlet, state)
-        for outlet in range(OUTLET_COUNT)
+        ShellyLedColorLight(entry.runtime_data, state)
         for state in ("on", "off")
     )
 
@@ -34,22 +32,19 @@ async def async_setup_entry(
 class ShellyLedColorLight(
     CoordinatorEntity[ShellyPowerStripCoordinator], LightEntity
 ):
-    """Expose one configured LED color through Home Assistant's RGB UI."""
+    """Expose a color shared by all outlets through Home Assistant's RGB UI."""
 
     _attr_supported_color_modes = {ColorMode.RGB}
 
-    def __init__(
-        self, coordinator: ShellyPowerStripCoordinator, outlet: int, state: str
-    ) -> None:
+    def __init__(self, coordinator: ShellyPowerStripCoordinator, state: str) -> None:
         description = LightEntityDescription(
-            key=f"outlet_{outlet + 1}_{state}_color",
-            translation_key=f"outlet_{outlet + 1}_{state}_color",
+            key=f"all_outlets_{state}_color",
+            translation_key=f"all_outlets_{state}_color",
             icon="mdi:led-on" if state == "on" else "mdi:led-off",
         )
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = description.key
-        self._outlet = outlet
         self._state = state
         self._attr_device_info = coordinator.device_info
 
@@ -76,7 +71,7 @@ class ShellyLedColorLight(
             return None
         color_config = (
             config["leds"]["colors"]
-            .get(f"switch:{self._outlet}", {})
+            .get("switch:0", {})
             .get(self._state, {})
         )
         rgb = color_config.get("rgb")
@@ -89,7 +84,7 @@ class ShellyLedColorLight(
         rgb = kwargs.get("rgb_color")
         if rgb is not None:
             await self.coordinator.async_set_color(
-                self._outlet, self._state, tuple(rgb)
+                self._state, tuple(rgb)
             )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
