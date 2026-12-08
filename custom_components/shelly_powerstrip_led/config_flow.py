@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from ipaddress import ip_address
 from typing import Any
 
@@ -16,6 +17,8 @@ from .coordinator import (
     ShellyRpcError,
     validate_led_config,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class ShellyPowerStripConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -62,9 +65,15 @@ class ShellyPowerStripConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     or device_info.get("fw_id", ""),
                                 },
                             )
-                except ShellyRpcError:
+                except ShellyRpcError as err:
+                    _LOGGER.warning(
+                        "Shelly PowerStrip setup RPC failed: %s", err, exc_info=True
+                    )
                     errors["base"] = "cannot_connect"
-                except (AttributeError, TypeError, ValueError):
+                except (AttributeError, TypeError, ValueError) as err:
+                    _LOGGER.exception(
+                        "Shelly PowerStrip returned an invalid setup response: %s", err
+                    )
                     errors["base"] = "invalid_response"
 
         schema = vol.Schema({vol.Required(CONF_HOST): cv.string})

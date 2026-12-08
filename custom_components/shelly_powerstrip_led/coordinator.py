@@ -149,6 +149,11 @@ class ShellyPowerStripCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
             config = await self.client.async_call("POWERSTRIP_UI.GetConfig")
             return validate_led_config(config)
         except (ShellyRpcError, ValueError) as err:
+            _LOGGER.warning(
+                "Failed to retrieve valid Shelly PowerStrip LED configuration: %s",
+                err,
+                exc_info=True,
+            )
             raise UpdateFailed(str(err)) from err
 
     async def async_set_mode(self, mode: str) -> None:
