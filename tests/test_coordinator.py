@@ -16,6 +16,7 @@ from custom_components.shelly_powerstrip_led.coordinator import (
     validate_led_config,
 )
 from custom_components.shelly_powerstrip_led.light import ShellyLedColorLight
+from custom_components.shelly_powerstrip_led.select import ShellyLedModeSelect
 
 
 def make_config() -> dict:
@@ -87,9 +88,19 @@ def test_light_unique_ids_are_device_scoped(hass):
         make_coordinator(hass, StubRpcClient(), "112233445566"), "on"
     )
 
-    assert first.unique_id == "aabbccddeeff_all_outlets_on_color"
-    assert second.unique_id == "112233445566_all_outlets_on_color"
+    assert first.unique_id == "aabbccddeeff_led_when_on"
+    assert second.unique_id == "112233445566_led_when_on"
     assert first.unique_id != second.unique_id
+
+
+def test_select_unique_ids_are_device_scoped(hass):
+    first = ShellyLedModeSelect(make_coordinator(hass, StubRpcClient()))
+    second = ShellyLedModeSelect(
+        make_coordinator(hass, StubRpcClient(), "112233445566")
+    )
+
+    assert first.unique_id == "aabbccddeeff_powerstrip_mode"
+    assert second.unique_id == "112233445566_powerstrip_mode"
 
 
 @pytest.mark.parametrize(

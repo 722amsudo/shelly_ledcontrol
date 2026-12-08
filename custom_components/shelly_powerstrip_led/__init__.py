@@ -20,12 +20,13 @@ async def async_setup_entry(
     """Set up a PowerStrip LED configuration entry."""
     client = ShellyRpcClient(hass, entry.data[CONF_HOST])
     host = entry.data[CONF_HOST]
+    device_id = str(entry.unique_id).lower()
     url_host = f"[{host.replace('%', '%25')}]" if ":" in host else host
     device_info = DeviceInfo(
-        identifiers={(DOMAIN, str(entry.unique_id))},
+        identifiers={(DOMAIN, device_id)},
         manufacturer="Shelly",
         model=entry.data["model"],
-        name="Shelly PowerStrip Gen4",
+        name=f"Shelly PowerStrip Gen4 {device_id}",
         sw_version=entry.data["firmware"],
         configuration_url=f"http://{url_host}",
     )

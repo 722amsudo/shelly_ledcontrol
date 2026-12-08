@@ -9,7 +9,7 @@ from custom_components.shelly_powerstrip_led.const import DOMAIN
 from tests.test_coordinator import make_config
 
 
-async def test_setup_creates_nine_entities_and_unloads(
+async def test_setup_creates_mac_qualified_entities_and_unloads(
     hass, enable_custom_integrations
 ):
     entry = MockConfigEntry(
@@ -44,4 +44,9 @@ async def test_setup_creates_nine_entities_and_unloads(
         if entity.config_entry_id == entry.entry_id
     ]
     assert len(entry_entities) == 3
+    assert {entity.entity_id for entity in entry_entities} == {
+        "select.shelly_powerstrip_gen4_aabbccddeeff_powerstrip_mode",
+        "light.shelly_powerstrip_gen4_aabbccddeeff_led_when_on",
+        "light.shelly_powerstrip_gen4_aabbccddeeff_led_when_off",
+    }
     assert await hass.config_entries.async_unload(entry.entry_id)

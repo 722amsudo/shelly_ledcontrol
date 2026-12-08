@@ -21,13 +21,13 @@
   },
   "entity": {
     "select": {
-      "led_mode": {
-        "name": "LED mode"
+      "powerstrip_mode": {
+        "name": "PowerStrip mode"
       }
     },
     "light": {
-      "all_outlets_on_color": { "name": "All outlets ON Color" },
-      "all_outlets_off_color": { "name": "All outlets OFF Color" }
+      "led_when_on": { "name": "LED when on" },
+      "led_when_off": { "name": "LED when off" }
     }
   }
 }

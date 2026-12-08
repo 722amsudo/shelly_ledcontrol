@@ -14,7 +14,6 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import ShellyPowerStripConfigEntry
-from .const import DOMAIN
 from .coordinator import ShellyPowerStripCoordinator, shelly_to_ha_rgb
 
 
@@ -35,22 +34,18 @@ class ShellyLedColorLight(
 ):
     """Expose a color shared by all outlets through Home Assistant's RGB UI."""
 
+    _attr_has_entity_name = True
     _attr_supported_color_modes = {ColorMode.RGB}
 
     def __init__(self, coordinator: ShellyPowerStripCoordinator, state: str) -> None:
         description = LightEntityDescription(
-            key=f"all_outlets_{state}_color",
-            translation_key=f"all_outlets_{state}_color",
+            key=f"led_when_{state}",
+            translation_key=f"led_when_{state}",
             icon="mdi:led-on" if state == "on" else "mdi:led-off",
         )
         super().__init__(coordinator)
         self.entity_description = description
-        device_id = next(
-            identifier
-            for domain, identifier in coordinator.device_info["identifiers"]
-            if domain == DOMAIN
-        )
-        self._attr_unique_id = f"{device_id}_{description.key}"
+        self._attr_unique_id = f"{coordinator.device_identifier}_{description.key}"
         self._state = state
         self._attr_device_info = coordinator.device_info
 

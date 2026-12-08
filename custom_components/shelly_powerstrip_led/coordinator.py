@@ -20,6 +20,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .const import (
+    DOMAIN,
     LED_MODES,
     OUTLET_COUNT,
     RGB_MAX_HA,
@@ -201,3 +202,12 @@ class ShellyPowerStripCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
     def config(self) -> dict[str, Any] | None:
         """Return the latest validated configuration, if available."""
         return self.data if self.last_update_success else None
+
+    @property
+    def device_identifier(self) -> str:
+        """Return this device's stable integration identifier."""
+        return next(
+            identifier
+            for domain, identifier in self.device_info["identifiers"]
+            if domain == DOMAIN
+        )

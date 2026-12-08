@@ -27,12 +27,17 @@ class ShellyLedModeSelect(
     """Select the operating mode for all four PowerStrip LEDs."""
 
     entity_description = SelectEntityDescription(
-        key="led_mode", translation_key="led_mode", icon="mdi:led-strip-variant"
+        key="powerstrip_mode",
+        translation_key="powerstrip_mode",
+        icon="mdi:led-strip-variant",
     )
+    _attr_has_entity_name = True
 
     def __init__(self, coordinator: ShellyPowerStripCoordinator) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = "led_mode"
+        self._attr_unique_id = (
+            f"{coordinator.device_identifier}_{self.entity_description.key}"
+        )
         self._attr_options = list(LED_MODES)
         self._attr_device_info = coordinator.device_info
 
