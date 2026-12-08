@@ -109,9 +109,20 @@ def validate_led_config(config: Any) -> dict[str, Any]:
         if not isinstance(colors, dict):
             raise ValueError("Missing LED colors")
         for outlet in range(OUTLET_COUNT):
-            color_config = colors[f"switch:{outlet}"]
+            outlet_key = f"switch:{outlet}"
+            if outlet_key not in colors:
+                continue
+            color_config = colors[outlet_key]
+            if not isinstance(color_config, dict):
+                raise ValueError("Invalid outlet LED colors")
             for state in ("on", "off"):
-                _validate_rgb(color_config[state]["rgb"])
+                if state not in color_config:
+                    continue
+                state_config = color_config[state]
+                if not isinstance(state_config, dict):
+                    raise ValueError("Invalid outlet LED color state")
+                if "rgb" in state_config:
+                    _validate_rgb(state_config["rgb"])
         return config
     except (KeyError, TypeError) as err:
         raise ValueError("Incomplete PowerStrip LED configuration") from err

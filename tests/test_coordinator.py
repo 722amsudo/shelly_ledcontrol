@@ -186,4 +186,51 @@ async def test_failed_write_marks_configuration_unavailable(hass):
 
 def test_invalid_led_config_is_rejected():
     with pytest.raises(ValueError):
-        validate_led_config({"leds": {"mode": "power", "colors": {}}})
+        validate_led_config({"leds": {"mode": "power"}})
+    with pytest.raises(ValueError):
+        validate_led_config(
+            {
+                "leds": {
+                    "mode": "power",
+                    "colors": {"switch:0": {"on": {"rgb": [101, 0, 0]}}},
+                }
+            }
+        )
+    with pytest.raises(ValueError):
+        validate_led_config(
+            {"leds": {"mode": "power", "colors": {"switch:0": None}}}
+        )
+
+
+async def test_sparse_config_keeps_missing_colors_unknown_and_editable(hass):
+    client = StubRpcClient()
+    client.config = {
+        "leds": {
+            "mode": "power",
+            "colors": {
+                "switch:0": {
+                    "on": {"rgb": [12, 34, 56], "brightness": 75},
+                }
+            },
+        }
+    }
+    coordinator = make_coordinator(hass, client)
+    await coordinator.async_refresh()
+
+    missing_color = ShellyLedColorLight(coordinator, 1, "off")
+    assert missing_color.available
+    assert missing_color.rgb_color is None
+
+    await missing_color.async_turn_on(rgb_color=(255, 0, 0))
+
+    assert client.calls[1] == (
+        "POWERSTRIP_UI.SetConfig",
+        {
+            "config": {
+                "leds": {
+                    "colors": {"switch:1": {"off": {"rgb": [100, 0, 0]}}}
+                }
+            }
+        },
+    )
+    assert missing_color.rgb_color == (255, 0, 0)

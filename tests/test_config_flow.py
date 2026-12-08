@@ -43,6 +43,30 @@ async def test_config_flow_success(hass, enable_custom_integrations):
     assert result["result"].unique_id == "aabbccddeeff"
 
 
+async def test_config_flow_accepts_sparse_documented_colors(
+    hass, enable_custom_integrations
+):
+    sparse_config = {
+        "leds": {
+            "mode": "power",
+            "colors": {
+                "switch:0": {
+                    "on": {"rgb": [0, 100, 0], "brightness": 100},
+                    "off": {"rgb": [100, 0, 0], "brightness": 100},
+                }
+            },
+        }
+    }
+    with aioresponses() as mocked:
+        mocked.post(RPC_URL, payload=rpc_result(device_info()))
+        mocked.post(RPC_URL, payload=rpc_result(sparse_config))
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "user"}, data={"host": "192.0.2.10"}
+        )
+
+    assert result["type"] == "create_entry"
+
+
 async def test_config_flow_rejects_non_ip(hass, enable_custom_integrations):
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": "user"}

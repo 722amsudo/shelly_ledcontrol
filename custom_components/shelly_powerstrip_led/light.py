@@ -74,7 +74,14 @@ class ShellyLedColorLight(
         config = self.coordinator.config
         if config is None:
             return None
-        rgb = config["leds"]["colors"][f"switch:{self._outlet}"][self._state]["rgb"]
+        color_config = (
+            config["leds"]["colors"]
+            .get(f"switch:{self._outlet}", {})
+            .get(self._state, {})
+        )
+        rgb = color_config.get("rgb")
+        if rgb is None:
+            return None
         return shelly_to_ha_rgb(rgb)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
