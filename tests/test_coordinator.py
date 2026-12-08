@@ -84,6 +84,7 @@ def make_coordinator(hass, client: StubRpcClient) -> ShellyPowerStripCoordinator
         ([100, 0, 0], (255, 0, 0)),
         ([0, 100, 0], (0, 255, 0)),
         ([0, 0, 100], (0, 0, 255)),
+        ([0.0, 0.0, 100.0], (0, 0, 255)),
         ([50, 25, 75], (128, 64, 191)),
     ],
 )
@@ -200,6 +201,23 @@ def test_invalid_led_config_is_rejected():
         validate_led_config(
             {"leds": {"mode": "power", "colors": {"switch:0": None}}}
         )
+
+
+def test_config_accepts_shelly_decimal_rgb_channels():
+    config = {
+        "leds": {
+            "mode": "switch",
+            "colors": {
+                "switch:0": {
+                    "on": {"rgb": [0.0, 0.0, 100.0], "brightness": 100.0},
+                    "off": {"rgb": [100.0, 0.0, 0.0], "brightness": 100.0},
+                },
+                "power": {"brightness": 100.0},
+            },
+        }
+    }
+
+    assert validate_led_config(config) is config
 
 
 async def test_sparse_config_keeps_missing_colors_unknown_and_editable(hass):

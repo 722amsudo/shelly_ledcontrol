@@ -73,7 +73,9 @@ class ShellyRpcClient:
         return body["result"]
 
 
-def shelly_to_ha_rgb(rgb: list[int] | tuple[int, int, int]) -> tuple[int, int, int]:
+def shelly_to_ha_rgb(
+    rgb: list[int | float] | tuple[int | float, int | float, int | float],
+) -> tuple[int, int, int]:
     """Convert Shelly RGB channels (0-100) to Home Assistant (0-255)."""
     return tuple(
         max(0, min(RGB_MAX_HA, math.floor(channel * RGB_MAX_HA / RGB_MAX_SHELLY + 0.5)))
@@ -89,13 +91,21 @@ def ha_to_shelly_rgb(rgb: list[int] | tuple[int, int, int]) -> list[int]:
     ]
 
 
-def _validate_rgb(rgb: Any) -> list[int]:
+def _validate_rgb(rgb: Any, path: str) -> list[int | float]:
     if (
         not isinstance(rgb, list)
         or len(rgb) != 3
-        or any(type(channel) is not int or not 0 <= channel <= RGB_MAX_SHELLY for channel in rgb)
+        or any(
+            type(channel) not in (int, float)
+            or not math.isfinite(channel)
+            or not 0 <= channel <= RGB_MAX_SHELLY
+            for channel in rgb
+        )
     ):
-        raise ValueError("Invalid Shelly RGB value")
+        raise ValueError(
+            f"Invalid Shelly RGB value at {path}: {rgb!r}; "
+            "expected three finite numeric channels from 0 to 100"
+        )
     return rgb
 
 
@@ -122,7 +132,7 @@ def validate_led_config(config: Any) -> dict[str, Any]:
                 if not isinstance(state_config, dict):
                     raise ValueError("Invalid outlet LED color state")
                 if "rgb" in state_config:
-                    _validate_rgb(state_config["rgb"])
+                    _validate_rgb(state_config["rgb"], f"switch:{outlet}.{state}.rgb")
         return config
     except (KeyError, TypeError) as err:
         raise ValueError("Incomplete PowerStrip LED configuration") from err
