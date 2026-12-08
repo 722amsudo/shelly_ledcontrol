@@ -1,0 +1,1 @@
+"""Tests for the Shelly PowerStrip Gen4 LED integration."""

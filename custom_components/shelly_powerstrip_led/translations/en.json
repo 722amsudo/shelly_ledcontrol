@@ -1,0 +1,39 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Shelly PowerStrip Gen4",
+        "description": "Enter the device's IPv4 or IPv6 address.",
+        "data": {
+          "host": "IP address"
+        }
+      }
+    },
+    "error": {
+      "invalid_ip": "Enter a valid IPv4 or IPv6 address.",
+      "cannot_connect": "Could not connect to the device or its RPC request failed.",
+      "unsupported_device": "The address is not a Shelly PowerStrip Gen4.",
+      "invalid_response": "The device returned an invalid response or LED configuration."
+    },
+    "abort": {
+      "already_configured": "This Shelly PowerStrip is already configured."
+    }
+  },
+  "entity": {
+    "select": {
+      "led_mode": {
+        "name": "LED mode"
+      }
+    },
+    "light": {
+      "outlet_1_on_color": { "name": "Outlet 1 ON Color" },
+      "outlet_1_off_color": { "name": "Outlet 1 OFF Color" },
+      "outlet_2_on_color": { "name": "Outlet 2 ON Color" },
+      "outlet_2_off_color": { "name": "Outlet 2 OFF Color" },
+      "outlet_3_on_color": { "name": "Outlet 3 ON Color" },
+      "outlet_3_off_color": { "name": "Outlet 3 OFF Color" },
+      "outlet_4_on_color": { "name": "Outlet 4 ON Color" },
+      "outlet_4_off_color": { "name": "Outlet 4 OFF Color" }
+    }
+  }
+}

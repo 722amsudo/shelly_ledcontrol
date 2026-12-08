@@ -1,0 +1,11 @@
+{
+  "domain": "shelly_powerstrip_led",
+  "name": "Shelly PowerStrip Gen4 LED Control",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen4/ShellyPowerStripG4/",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "version": "1.0.0"
+}
