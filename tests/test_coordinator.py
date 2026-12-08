@@ -67,14 +67,29 @@ class StubRpcClient:
                 target[key] = deepcopy(value)
 
 
-def make_coordinator(hass, client: StubRpcClient) -> ShellyPowerStripCoordinator:
+def make_coordinator(
+    hass, client: StubRpcClient, device_id: str = "aabbccddeeff"
+) -> ShellyPowerStripCoordinator:
     device_info = DeviceInfo(
-        identifiers={(DOMAIN, "aabbccddeeff")},
+        identifiers={(DOMAIN, device_id)},
         manufacturer="Shelly",
         model="PowerStrip Gen4",
         name="Shelly PowerStrip Gen4",
     )
     return ShellyPowerStripCoordinator(hass, client, device_info)
+
+
+def test_light_unique_ids_are_device_scoped(hass):
+    first = ShellyLedColorLight(
+        make_coordinator(hass, StubRpcClient(), "aabbccddeeff"), "on"
+    )
+    second = ShellyLedColorLight(
+        make_coordinator(hass, StubRpcClient(), "112233445566"), "on"
+    )
+
+    assert first.unique_id == "aabbccddeeff_all_outlets_on_color"
+    assert second.unique_id == "112233445566_all_outlets_on_color"
+    assert first.unique_id != second.unique_id
 
 
 @pytest.mark.parametrize(
